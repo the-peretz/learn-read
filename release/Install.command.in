@@ -1,0 +1,35 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+cd "$(dirname "$0")"
+name="ReadingGame-@VERSION@.dmg"
+base="https://github.com/the-peretz/learn-read/releases/download/@VERSION@"
+check() {
+    echo "Verifying $1"
+    printf '%s  %s\n' "$2" "$1" | shasum -a 256 -c -
+}
+if [[ ! -f "$name" ]]; then
+    temp=$(mktemp -d ./.learn-read.XXXXXXXX)
+    trap 'rm -rf "$temp"' EXIT
+    fetch() {
+        local part="$name.$1"
+        if [[ ! -f "$part" ]]; then
+            echo "Downloading $part"
+            curl --fail --location --proto '=https' --proto-redir '=https' --connect-timeout 30 --max-time 7200 --progress-bar "$base/$part" -o "$temp/$part"
+            check "$temp/$part" "$2"
+            mv -n "$temp/$part" "$part"
+        else
+            check "$part" "$2"
+        fi
+    }
+    fetch 001 @FIRST@
+    fetch 002 @SECOND@
+    echo "Assembling the offline disk image..."
+    cat "$name.001" "$name.002" > "$temp/$name"
+    check "$temp/$name" @WHOLE@
+    mv -n "$temp/$name" "$name"
+else
+    check "$name" @WHOLE@
+fi
+echo "Drag ReadingGame to Applications."
+open "$name"

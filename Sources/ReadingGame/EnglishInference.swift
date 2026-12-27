@@ -5,10 +5,11 @@ enum EnglishModel {
     case speech, language
 
     var executable: URL {
-        URL(fileURLWithPath:"/opt/homebrew/bin/" + (self == .speech ? "whisper-cli" : "llama-completion"))
+        let bin = LocalJob.embeddedRuntime?.appending(path:"English/bin") ?? URL(fileURLWithPath:"/opt/homebrew/bin")
+        return bin.appending(path:self == .speech ? "whisper-cli" : "llama-completion")
     }
     var weights: URL {
-        URL.applicationSupportDirectory.appending(path:"local.learnread.game/Runtime/English")
+        LocalJob.runtime.appending(path:"English")
             .appending(path:self == .speech ? "ggml-base.en.bin" : "Qwen3-4B-Q4_K_M.gguf")
     }
     var available: Bool {

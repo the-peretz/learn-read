@@ -43,6 +43,8 @@ targets:
         CFBundleDisplayName: המסע לקריאה
         CFBundleIconFile: Reading.icns
         CFBundleDevelopmentRegion: he
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
         NSMicrophoneUsageDescription: המשחק מקשיב לקריאה בעברית ולתרגול דיבור אופציונלי באנגלית, במחשב בלבד ובלי לשמור הקלטות.
         NSHighResolutionCapable: true
         LSMinimumSystemVersion: "14.0"

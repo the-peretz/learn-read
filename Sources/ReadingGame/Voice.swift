@@ -4,7 +4,9 @@ import os
 import ReadingCore
 
 final class LocalJob {
-    static let runtime = URL.applicationSupportDirectory
+    static let embeddedRuntime = Bundle.main.resourceURL.map { $0.appending(path:"Runtime",directoryHint:.isDirectory) }
+        .flatMap { FileManager.default.isExecutableFile(atPath:$0.appending(path:"bin/python").path) ? $0 : nil }
+    static let runtime = embeddedRuntime ?? URL.applicationSupportDirectory
         .appendingPathComponent("local.learnread.game/Runtime", isDirectory:true)
     private let process = Process()
     private let input = Pipe()

@@ -2,12 +2,18 @@
 
 A Hebrew reading and English learning game for Apple Silicon Macs, with offline narration, mini-games and per-game family leaderboards.
 
+## [Download the latest release](https://github.com/the-peretz/learn-read/releases/latest)
+
+For the complete offline edition use an Apple Silicon Mac with macOS 26 or later. Download the installer ZIP from Releases, extract it and open the included command. It can fetch the two parts or use both files already in the same folder. It checks the SHA-256 digest before opening the DMG. Drag ReadingGame to Applications. This is an ad-hoc signed build without Apple notarization.
+
+[להורדת הגרסה האחרונה](https://github.com/the-peretz/learn-read/releases/latest) • בתפריט היישום מופיע מספר הגרסה וקישור לעדכונים. אפשר לקבל התראות באמצעות Watch → Custom → Releases ב־GitHub.
+
 ## Build on macOS
 
-Use Xcode on an Apple Silicon Mac running macOS 14 or later. Install FFmpeg, enable the Samantha and Carmit system voices, then run the following commands in the repository root. The first command generates 14 local voice clips excluded from version control.
+Use Xcode on an Apple Silicon Mac running macOS 14 or later. Install FFmpeg, install eSpeak NG, then run the following commands in the repository root. The first command generates 14 local voice clips excluded from version control.
 
 ```bash
-bash tools/render_english_warmup.sh
+python3 tools/render_public_audio.py
 open LearnRead.xcodeproj
 ```
 
@@ -15,7 +21,7 @@ Choose the ReadingGame scheme and My Mac in Xcode. For Hebrew speech recognition
 
 ## הפעלה במק
 
-לפני הבנייה הראשונה התקינו FFmpeg, ודאו שהקולות Samantha ו־Carmit זמינים במק והריצו את הפקודות שלמעלה ליצירת קטעי הקול המקומיים.
+לפני הבנייה הראשונה התקינו FFmpeg, התקינו eSpeak NG והריצו את הפקודות שלמעלה ליצירת קטעי הקול המקומיים.
 
 משחק קריאה עברי מקומי ל־Mac עם Apple Silicon. גרסה משפחתית ניסיונית. במחשב הפיתוח פותחים את `~/Applications/ReadingGame.app` בלחיצה כפולה ב־Finder. לפיתוח פותחים את [LearnRead.xcodeproj](LearnRead.xcodeproj), בוחרים ReadingGame ו־My Mac ולוחצים על Run.
 

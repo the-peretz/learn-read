@@ -19,6 +19,14 @@ import AVFoundation
                     MicrophonePermission.shared.ensure()
                 }
         }.defaultSize(width:1160,height:810)
+        .commands {
+            CommandGroup(after:.appInfo) {
+                let version = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "–"
+                Button("גרסה \(version) • צפייה בעדכונים ב־GitHub…") {
+                    NSWorkspace.shared.open(URL(string:"https://github.com/the-peretz/learn-read/releases/latest")!)
+                }
+            }
+        }
     }
 }
 enum Page: Equatable {
