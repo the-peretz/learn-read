@@ -1,0 +1,4 @@
+Hebrew synthetic narration generated locally with thewh1teagle's Piper Hebrew Noa (medium) model, CC BY 4.0.
+https://huggingface.co/thewh1teagle/piper-he-noa/tree/23f8e06909e9a1e562a50f99df63e3785451379a
+https://creativecommons.org/licenses/by/4.0/
+Original game scripts, revised phonemes, adjusted pacing, added pauses and normalized volume. No model weights included.

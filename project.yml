@@ -1,0 +1,71 @@
+name: LearnRead
+options:
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+targets:
+  ReadingCore:
+    type: framework
+    platform: macOS
+    sources: [Sources/ReadingCore]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: local.learnread.core
+      GENERATE_INFOPLIST_FILE: YES
+      CODE_SIGN_IDENTITY: "-"
+  ReadingGame:
+    type: application
+    platform: macOS
+    sources:
+      - Sources/ReadingGame
+      - App/Reading.icns
+      - path: tools/worker.py
+        buildPhase: resources
+      - path: tools/acoustic.py
+        buildPhase: resources
+      - path: App/English
+        type: folder
+        buildPhase: resources
+      - path: App/Noa
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - target: ReadingCore
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: local.learnread.game
+      PRODUCT_NAME: ReadingGame
+      SWIFT_VERSION: "5.0"
+      CODE_SIGN_IDENTITY: "-"
+      ENABLE_APP_SANDBOX: NO
+      ENABLE_HARDENED_RUNTIME: NO
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: המסע לקריאה
+        CFBundleIconFile: Reading.icns
+        CFBundleDevelopmentRegion: he
+        NSMicrophoneUsageDescription: המשחק מקשיב לקריאה בעברית ולתרגול דיבור אופציונלי באנגלית, במחשב בלבד ובלי לשמור הקלטות.
+        NSHighResolutionCapable: true
+        LSMinimumSystemVersion: "14.0"
+  ReadingGameTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests/ReadingGameTests]
+    dependencies:
+      - target: ReadingGame
+      - target: ReadingCore
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: local.learnread.tests
+      CODE_SIGN_IDENTITY: "-"
+      TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ReadingGame.app/Contents/MacOS/ReadingGame"
+      BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  ReadingGame:
+    build:
+      targets:
+        ReadingGame: all
+    run:
+      config: Debug
+
+    test:
+      targets: [ReadingGameTests]

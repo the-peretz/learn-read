@@ -1,0 +1,21 @@
+.build/
+.swiftpm/
+DerivedData/
+.superpowers/
+.DS_Store
+.vscode/
+
+.local-reading
+.build-game/
+
+__pycache__/
+xcuserdata/
+
+/ReadingGame.app
+
+# Locally generated system voices and developer credentials
+/App/English/*.aiff
+.env
+.env.*
+*.p12
+*.p8

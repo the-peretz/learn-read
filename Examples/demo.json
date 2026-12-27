@@ -1,0 +1,5 @@
+[
+  {"correct": true, "verdict": "pass", "markMS": 410, "endMS": 630},
+  {"correct": false, "verdict": "retry", "markMS": 520, "endMS": 740},
+  {"correct": true, "verdict": "unsure", "endMS": 820}
+]
