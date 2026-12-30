@@ -144,7 +144,12 @@ public enum EnglishCatalog {
             "clock watch", "job work", "story tale",
             "road street", "home house", "begin start", "finish end", "shop store",
             "smile happy", "laugh funny", "sad cry", "tired sleep nap", "blanket quilt",
-            "tall high", "plate table", "drink water", "below under down", "trip journey travel"
+            "tall high", "plate table", "drink water", "below under down", "trip journey travel",
+            "chef apron bake", "teacher class teach", "wizard witch", "doctor nurse", "confused frown",
+            "hand skin touch", "month year week calendar plan", "newspaper news", "mechanic engineer make",
+            "computer screen", "tree forest park", "fish aquarium", "ball bounce basketball", "car drive",
+            "book lesson read study story", "money cash coin dollar cost treasure change cheap", "face cheek",
+            "night moon midnight late", "golf practice", "ship ferry port", "luggage suitcase pack trip visitor journey"
         ]
         for group in groups {
             let ids = group.split(separator:" ").map(String.init)
@@ -161,7 +166,16 @@ public enum EnglishCatalog {
             "vegetable carrot potato tomato cucumber pepper onion garlic corn lettuce broccoli eggplant pea bean",
             "bird parrot penguin peacock owl eagle chicken rooster chick duck goose turkey",
             "insect bee butterfly ant beetle mosquito ladybug caterpillar", "flower rose tulip sunflower",
-            "parent mother father", "person man woman adult child boy girl", "color red orange yellow green blue purple pink brown black white gray",
+            "parent mother father", "person man woman adult child boy girl mother father",
+            "planet earth globe world travel", "medal winner gold silver first",
+            "building office house home school hospital bank hotel factory store shop mall museum castle stadium field city street village town neighbor visit roof live wedding garage",
+            "season spring summer autumn winter",
+            "dessert cake cookie chocolate candy sugar donut pancake waffle sweet birthday",
+            "woman grandmother aunt wife queen princess doctor teacher teach farmer dance stomach",
+            "man grandfather old uncle husband king prince chef",
+            "adult person man woman mother father parent grandmother grandfather old aunt uncle husband wife",
+            "tool hammer mechanic ladder scissors shovel broom",
+            "color red orange yellow green blue purple pink brown black white gray",
             "shape circle square triangle rectangle diamond oval", "tree pine", "finger thumb", "bag backpack purse suitcase"
         ] {
             let ids = row.split(separator:" ").map(String.init)
