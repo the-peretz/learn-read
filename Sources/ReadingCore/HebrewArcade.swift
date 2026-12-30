@@ -99,6 +99,14 @@ public struct HebrewBoard: Sendable {
         func options(_ target: String, _ pool: [String]) -> [String] {
             [target] + pool.filter { $0 != target }.shuffled().prefix(size-1)
         }
+        // The child only hears the word, so no two choices may sound alike, with or without dagesh.
+        func initialOptions(_ target: String) -> [String] {
+            var choices = [target]
+            for letter in Self.alphabet.shuffled() where choices.count < size && !choices.contains(where: { other in
+                other == letter || ["אע","חכ","טת","כק","סש","וב"].contains { $0.contains(other) && $0.contains(letter) }
+            }) { choices.append(letter) }
+            return choices
+        }
         switch game {
         case .names:
             result = Self.alphabet[i]
@@ -155,7 +163,8 @@ public struct HebrewBoard: Sendable {
                     if game == .missing { hole = position }
                     let target = plain[position]
                     keys = [target]
-                    cards = options(target,Self.alphabet).map { Tile($0) }
+                    let letters = game == .initial ? initialOptions(target) : options(target,Self.alphabet)
+                    cards = letters.map { Tile($0) }
                 }
             }
         }
