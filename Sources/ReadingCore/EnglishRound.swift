@@ -210,6 +210,10 @@ public struct EnglishSession: Codable, Equatable, Sendable {
     public private(set) var mismatch: [Int] = []
     public var exercise: EnglishRound { plan.exercise }
     public var reusable: Bool { [.robot,.treasure].contains(plan.game) }
+    // Letter names are spellings for the voice ("why"); print the letter itself.
+    public var printedCue: String {
+        [.bubbles,.crocodile].contains(plan.game) ? exercise.target.id : exercise.cue
+    }
 
     public init(_ plan: EnglishPlan) { self.plan = plan }
 

@@ -78,6 +78,18 @@ final class EnglishGameTests: XCTestCase {
         XCTAssertEqual(progress.checkpoint.session?.letterScene(preview:false), preview)
     }
 
+    func testLetterGamesPrintTheLetterAndSpeakItsName() {
+        for letter in EnglishCatalog.letters {
+            for game in [EnglishGame.bubbles,.crocodile] {
+                let session = EnglishSession(EnglishPlan(game,focus:letter.id))
+                XCTAssertEqual(session.printedCue,letter.id)
+                XCTAssertTrue(session.exercise.cue.contains(letter.name))
+            }
+        }
+        let listen = EnglishSession(EnglishPlan(.listen,focus:"dog"))
+        XCTAssertEqual(listen.printedCue,listen.exercise.cue)
+    }
+
     func testRocketSceneProvidesOnlyTheAnchorBeforeTheLiveSequence() {
         for (focus, anchor) in [("A","🚀"), ("H","G"), ("Z","U")] {
             let round = EnglishPlan(.rocket, focus: focus, level: 4).exercise
