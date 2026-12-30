@@ -186,7 +186,12 @@ if __name__ == "__main__":
         if "point" in request:
             emit(text=point(request["point"]))
         elif "ocr" in request:
-            emit(text=ocr(request["ocr"]))
+            try:
+                import tesserocr  # Optional: setup.sh cannot install it before macOS 15.
+            except ImportError:
+                emit(error="ייבוא טקסט מתמונה אינו זמין במק הזה. אפשר להקליד או להדביק את הקטע.")
+            else:
+                emit(text=ocr(request["ocr"]))
         else:
             recognize(request)
     except Exception:

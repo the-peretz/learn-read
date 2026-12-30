@@ -28,7 +28,11 @@ fi
 cd "$runtime"
 UV_CONCURRENT_INSTALLS=2 uv pip install --python bin/python --only-binary :all: \
     sherpa-onnx==2.0.4 pywhispercpp==1.5.1 nakdimon==2.0.0 onnxruntime==1.32.0 \
-    numpy==2.5.5 pillow==13.0.0 tesserocr==2.13.0
+    numpy==2.5.5 pillow==13.0.0
+# tesserocr has no Apple Silicon build before macOS 15. Only photo import needs it.
+if ! uv pip install --python bin/python --only-binary :all: tesserocr==2.13.0; then
+    echo "Could not install tesserocr (it needs macOS 15 or later). Only importing text from a photo is unavailable on this Mac. Setup continues." >&2
+fi
 
 verify() {
     printf '%s  %s\n' "$2" "$1" | shasum -a 256 -c - >/dev/null

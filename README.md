@@ -17,7 +17,7 @@ python3 tools/render_public_audio.py
 open LearnRead.xcodeproj
 ```
 
-Choose the ReadingGame scheme and My Mac in Xcode. For Hebrew speech recognition and OCR, follow the [offline worker setup](tools/README.md). Run `swift test -j 2` for the core tests.
+Choose the ReadingGame scheme and My Mac in Xcode. For Hebrew speech recognition and OCR, follow the [offline worker setup](tools/README.md). Importing text from a photo needs macOS 15 or later. On macOS 14 that feature is unavailable; type or paste the text instead. Run `swift test -j 2` for the core tests.
 
 ## הפעלה במק
 
@@ -51,7 +51,7 @@ Choose the ReadingGame scheme and My Mac in Xcode. For Hebrew speech recognition
 4. אם הזיהוי לא ודאי מנסים שוב. בניסיון הבא תופעל בדיקה נוספת. כשנשאר ספק, ההורה מקשיב לכל המשפט, פותח ״אישור הורה״, מקליד קוד ומאשר רק אם הקריאה נכונה. בתרגילי האותיות פועלים שני המודלים כבר מהניסיון הראשון.
 5. אחרי פתיחת התיבה מסדרים קרונות וקוראים. אחר כך קוראים ומתאימים תמונות. רק סיום שלושת המשחקים פותח את הסיפור הבא. אפשר לחזור למפה באמצע ולבחור שוב את אותה משימה.
 
-אזור ההורים כולל דוח, תרגול מילים, שינוי גודל הכתב ויעד יומי, מוזיקה ואפקטים. להוספת תוכן אישי מקלידים, מדביקים או בוחרים תמונה, בודקים את הסדר והניקוד, משמיעים ומאשרים. ברשימת הסיפורים האישיים אפשר לפתוח את הקטע בלי לשנות את מסלול העולמות.
+אזור ההורים כולל דוח, תרגול מילים, שינוי גודל הכתב ויעד יומי, מוזיקה ואפקטים. להוספת תוכן אישי מקלידים, מדביקים או בוחרים תמונה, בודקים את הסדר והניקוד, משמיעים ומאשרים. ייבוא טקסט מתמונה דורש macOS 15 ומעלה. ברשימת הסיפורים האישיים אפשר לפתוח את הקטע בלי לשנות את מסלול העולמות.
 
 ## פרופילים בגרסה עם אנגלית
 
