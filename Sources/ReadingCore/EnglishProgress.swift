@@ -292,7 +292,8 @@ extension EnglishProgress {
         case .beginner: level = 0
         case .advanced: level = 3
         }
-        let known = items.keys.filter { $0.skill == .meaning && EnglishCatalog.word($0.id) != nil }.map(\.id).sorted()
+        let known = items.keys.filter { $0.skill == .meaning && EnglishCatalog.word($0.id)?.isPictured == true }
+            .map(\.id).sorted()
         let familiar = Array(known.prefix(20))
         var chosen = focus
         if chosen == nil, [.memory,.spell,.pairs,.suitcase,.monkey,.catchObjects,.repeatAfterMe,.missing].contains(game) {

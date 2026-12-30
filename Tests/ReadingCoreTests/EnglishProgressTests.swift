@@ -68,6 +68,17 @@ final class EnglishProgressTests: XCTestCase {
         XCTAssertEqual(p.report(now:now.addingTimeInterval(30 * 86400),calendar:calendar).due,[targets[1]])
     }
 
+    func testSavedUnpicturedWordIsNeverAGameFocus() {
+        var p = EnglishProgress()
+        p.begin(EnglishPrompt(target:.init("path",.meaning),world:"forest",cue:"path",hint:"",
+                              answer:"path",choices:["path"]))
+        for game in [EnglishGame.memory,.spell,.pairs,.suitcase,.monkey,.catchObjects,.repeatAfterMe,.missing] {
+            let plan = p.plan(game,world:"forest",seed:3)
+            XCTAssertNil(plan.focus,"\(game)")
+            XCTAssertFalse(plan.familiar.contains("path"),"\(game)")
+        }
+    }
+
     func testNeutralAndAssistedEvents() {
         var p = EnglishProgress()
         p.begin(dog)
