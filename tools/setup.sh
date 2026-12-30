@@ -23,12 +23,23 @@ if [[ "${1:-}" == --relocate-only ]]; then
     exit
 fi
 if [[ ! -x "$runtime/bin/python" ]]; then
-    uv venv --python 3.12 "$runtime"
+    # The English setup may already have created Runtime/English. Keep it.
+    uv venv --allow-existing --python 3.12 "$runtime"
 fi
 cd "$runtime"
 UV_CONCURRENT_INSTALLS=2 uv pip install --python bin/python --only-binary :all: \
     sherpa-onnx==2.0.4 pywhispercpp==1.5.1 nakdimon==2.0.0 onnxruntime==1.32.0 \
-    numpy==2.5.5 pillow==13.0.0 tesserocr==2.13.0
+    numpy==2.5.5 pillow==13.0.0
+# tesserocr has no Apple Silicon build before macOS 15. Only photo import needs it.
+if ! uv pip install --python bin/python --only-binary :all: tesserocr==2.13.0; then
+    macos=$(sw_vers -productVersion)
+    if (( ${macos%%.*} < 15 )); then
+        echo "Could not install tesserocr (it needs macOS 15 or later). Only importing text from a photo is unavailable on this Mac. Setup continues." >&2
+    else
+        echo "Could not install tesserocr. Run the setup again." >&2
+        exit 1
+    fi
+fi
 
 verify() {
     printf '%s  %s\n' "$2" "$1" | shasum -a 256 -c - >/dev/null
@@ -37,9 +48,17 @@ verify() {
 fetch() {
     local name="$1" digest="$2" url="$3"
     if [[ -f "$name" ]] && verify "$name" "$digest"; then return; fi
-    echo "Downloading $name"
-    curl --fail --location --show-error --silent --max-time 600 -o "$name.part" "$url"
-    verify "$name.part" "$digest"
+    # A partial file resumes. One that is already complete only needs to be moved.
+    if ! { [[ -f "$name.part" ]] && verify "$name.part" "$digest" 2>/dev/null; }; then
+        echo "Downloading $name"
+        curl --fail --location --show-error --silent --continue-at - \
+            --speed-limit 10240 --speed-time 60 -o "$name.part" "$url"
+        if ! verify "$name.part" "$digest"; then
+            rm -f "$name.part"
+            echo "Checksum mismatch for $name. Run the setup again." >&2
+            exit 1
+        fi
+    fi
     mv "$name.part" "$name"
 }
 

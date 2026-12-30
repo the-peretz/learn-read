@@ -18,12 +18,14 @@ fetch() (
     local repository="$1" revision="$2" file="$3" sha="$4"
     local destination="$runtime/$file"
     if ! verify "$destination" "$sha"; then
-        local partial
-        partial="$(mktemp "$runtime/.download.XXXXXXXX")"
-        trap 'unlink "$partial" 2>/dev/null || true' EXIT
-        curl --proto '=https' --fail --location --max-time 1800 --output "$partial" \
-            "https://huggingface.co/$repository/resolve/$revision/$file"
-        verify "$partial" "$sha" || { echo "Checksum mismatch for $file" >&2; exit 1; }
+        # The partial name is fixed so that an interrupted download resumes.
+        local partial="$destination.part"
+        if ! verify "$partial" "$sha"; then
+            curl --proto '=https' --fail --location --continue-at - \
+                --speed-limit 10240 --speed-time 60 --output "$partial" \
+                "https://huggingface.co/$repository/resolve/$revision/$file"
+            verify "$partial" "$sha" || { rm -f "$partial"; echo "Checksum mismatch for $file. Run the setup again." >&2; exit 1; }
+        fi
         mv "$partial" "$destination"
     fi
     echo "Verified $file"

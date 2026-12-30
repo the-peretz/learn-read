@@ -15,6 +15,7 @@ struct Setup: View {
     @State private var message = ""
     @StateObject private var voice = Voice()
     private let prompts = ["דָּג","הַדָּג שָׂחָה בַּיָּם.","הַדָּג עָצַר לְיַד סֶלַע גָּדוֹל וְרָאָה סִירָה."]
+    private let colorNames = ["טורקיז","אינדיגו","ורוד","כחול","סגול"] // Same order as colors.
     var body: some View {
         VStack(spacing:18) {
             Text("נָעִים לְהַכִּיר!").labelTitle(34)
@@ -34,6 +35,8 @@ struct Setup: View {
                                     if color == i { Image(systemName:"checkmark").foregroundStyle(.white) }
                                 }
                             }.buttonStyle(.plain)
+                                .accessibilityLabel(colorNames[i])
+                                .accessibilityAddTraits(color == i ? .isSelected : [])
                         }
                     }
                     Buddy(icon:animal,size:64)
