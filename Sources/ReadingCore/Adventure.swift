@@ -25,23 +25,63 @@ public struct Journey: Codable {
 }
 
 public enum Alignment {
-    public static func words(_ text: String) -> [String] {
+    private struct Letter {
+        let base: Unicode.Scalar
+        var marks = Set<Unicode.Scalar>()
+    }
+    private static func letters(_ text: String) -> [[Letter]] {
         text.split(whereSeparator: { $0.isWhitespace || $0.isPunctuation }).compactMap { token in
-            let s = String(token.unicodeScalars.filter { $0.properties.generalCategory != .format && !CharacterSet.nonBaseCharacters.contains($0) })
-            return s.isEmpty ? nil : s
+            var word = [Letter]()
+            for s in token.unicodeScalars where s.properties.generalCategory != .format {
+                if !CharacterSet.nonBaseCharacters.contains(s) { word.append(Letter(base:s)) }
+                else if !word.isEmpty { word[word.count-1].marks.insert(s) }
+            }
+            return word.isEmpty ? nil : word
         }
     }
-    private static func match(_ target: String, _ spoken: String) -> (Int,Bool) {
-        let expected = words(target), heard = words(spoken)
-        // Recognizers can spell the /s/ in an explicitly dotted sin as samekh.
-        // Only the lesson's left dot authorizes this, never an unpointed shin.
-        let sin: Unicode.Scalar = "\u{05C2}"
-        let alternate = target.unicodeScalars.contains(sin) ? words(String(target.map {
-            $0.unicodeScalars.contains(sin) && $0.unicodeScalars.first == "ש" ? Character("ס") : $0
-        })) : []
-        func matches(_ index:Int, _ word:String) -> Bool {
-            word == expected[index] || (alternate.count == expected.count && word == alternate[index])
+    public static func words(_ text: String) -> [String] {
+        letters(text).map { String(String.UnicodeScalarView($0.map(\.base))) }
+    }
+    /// Letters that everyday spelling, which recognizers write, may add after a
+    /// lesson letter. Only the lesson's own vowel points authorize them.
+    private static func extras(_ word: [Letter], _ i: Int) -> [Unicode.Scalar] {
+        let letter = word[i], marks = letter.marks
+        let next = i+1 < word.count ? word[i+1].base : nil
+        // Sheva through qubuts, holam haser on vav and qamats qatan. A plain holam
+        // makes a vav or yod a consonant only when the letter before has a vowel.
+        func voweled(_ marks: Set<Unicode.Scalar>) -> Bool {
+            marks.contains { (0x5b0...0x5bb).contains($0.value) && $0.value != 0x5b9 || $0.value == 0x5c7 }
         }
+        var extras = [Unicode.Scalar]()
+        // A consonantal vav or yod in the middle of a word may be doubled.
+        if letter.base == "ו" || letter.base == "י", i > 0, let next, next != letter.base,
+           word[i-1].base != letter.base,
+           voweled(marks) || marks.contains("\u{05B9}") && voweled(word[i-1].marks) {
+            extras.append(letter.base)
+        }
+        // Hiriq may add a yod. Holam and qubuts may add a vav.
+        var mater: Unicode.Scalar?
+        if marks.contains("\u{05B4}") { mater = "י" }
+        else if letter.base != "ו", !marks.isDisjoint(with:["\u{05B9}","\u{05BA}","\u{05BB}"]) { mater = "ו" }
+        if let mater, mater != next, !extras.contains(mater) { extras.append(mater) }
+        return extras
+    }
+    private static func reads(_ word: [Letter], _ heard: String) -> Bool {
+        var rest = Substring(heard).unicodeScalars
+        for (i,letter) in word.enumerated() {
+            guard let first = rest.popFirst() else { return false }
+            // Recognizers can spell the /s/ in an explicitly dotted sin as samekh.
+            // Only the lesson's left dot authorizes this, never an unpointed shin.
+            guard first == letter.base ||
+                  first == "ס" && letter.base == "ש" && letter.marks.contains("\u{05C2}") else { return false }
+            // No extra letter equals the one the lesson requires next.
+            for extra in extras(word,i) where rest.first == extra { rest.removeFirst() }
+        }
+        return rest.isEmpty
+    }
+    private static func match(_ target: String, _ spoken: String) -> (Int,Bool) {
+        let expected = letters(target), heard = words(spoken)
+        func matches(_ index:Int, _ word:String) -> Bool { reads(expected[index],word) }
         var i = 0, j = 0
         while i < expected.count, j < heard.count {
             if matches(i,heard[j]) { i += 1 }

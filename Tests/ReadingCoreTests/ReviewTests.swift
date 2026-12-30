@@ -65,4 +65,20 @@ final class ReviewTests: XCTestCase {
             XCTAssertEqual(conflicting.state, .parent)
         }
     }
+
+    func testRepeatedAgreedMistakeAsksParent() {
+        var review = Review()
+        review.assess("דָּג",first:"גג",second:nil,comparable:true)
+        review.assess("דָּג",first:"גג",second:"גג",comparable:true)
+        XCTAssertEqual(review.state, .listening)
+        XCTAssertEqual(review.mistakes, 1)
+        review.assess("דָּג",first:"גג",second:nil,comparable:true)
+        review.assess("דָּג",first:"גג",second:"גג",comparable:true)
+        XCTAssertEqual(review.state, .parent)
+        XCTAssertEqual(review.mistakes, 2)
+        review.assess("דָּג",first:"גג",second:"גג",comparable:true)
+        XCTAssertEqual(review.state, .parent)
+        review.confirm()
+        XCTAssertEqual(review.state, .accepted)
+    }
 }
