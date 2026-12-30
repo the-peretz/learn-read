@@ -185,7 +185,8 @@ extension EnglishPlan {
         case .disappearing:
             return letterRound("Which letter disappeared?","איזו אות נעלמה?",shuffled(group,stream:0x9E3779B97F4A7C15).joined(separator:" "),names,[id],.sequence)
         case .sound:
-            let variant = seed % letter.examples.count
+            let variants = letter.examples.indices.filter { EnglishCatalog.word(letter.examples[$0])?.isPictured == true }
+            let variant = variants[seed % variants.count]
             let example = letter.examples[variant]
             var options = [example]
             var pictures = Set([EnglishCatalog.picture(example)])
@@ -209,6 +210,10 @@ public struct EnglishSession: Codable, Equatable, Sendable {
     public private(set) var mismatch: [Int] = []
     public var exercise: EnglishRound { plan.exercise }
     public var reusable: Bool { [.robot,.treasure].contains(plan.game) }
+    // Letter names are spellings for the voice ("why"); print the letter itself.
+    public var printedCue: String {
+        [.bubbles,.crocodile].contains(plan.game) ? exercise.target.id : exercise.cue
+    }
 
     public init(_ plan: EnglishPlan) { self.plan = plan }
 

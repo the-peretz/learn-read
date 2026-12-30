@@ -259,8 +259,10 @@ struct EnglishMap: View {
                             playLetter(EnglishCatalog.letters[i],0)
                         }
                     }
-                    Button("נתרגל") {
-                        open(.study(word.id,Int.random(in:0..<10000)))
+                    if word.isPictured {
+                        Button("נתרגל") {
+                            open(.study(word.id,Int.random(in:0..<10000)))
+                        }
                     }
                     Button("🔊") { show(word) }
                 }.card(14)

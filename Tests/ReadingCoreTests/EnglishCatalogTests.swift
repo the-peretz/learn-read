@@ -82,11 +82,38 @@ extension EnglishCatalogTests {
         for (id, other) in [("home","house"),("start","begin"),("ball","soccer"),("child","boy"),
                             ("hat","cap"),("bird","eagle"),("sun","son"),("see","sea"),
                             ("right","write"),("flower","flour"),("red","read"),
-                            ("fruit","apple"),("food","bread"),("animal","dog")] {
+                            ("fruit","apple"),("food","bread"),("animal","dog"),
+                            ("chef","apron"),("chef","bake"),("teacher","class"),("wizard","witch"),("doctor","nurse"),
+                            ("confused","frown"),("hand","skin"),("hand","touch"),("month","year"),("month","week"),
+                            ("month","calendar"),("person","father"),("newspaper","news"),("mechanic","engineer"),
+                            ("computer","screen"),("tree","forest"),("fish","aquarium"),("ball","bounce"),
+                            ("planet","earth"),("medal","winner"),("car","drive"),("book","lesson"),("money","cash"),
+                            ("money","coin"),("face","cheek"),("night","midnight"),("golf","practice"),("ship","ferry"),
+                            ("luggage","suitcase"),("building","house"),("season","summer"),("dessert","cake"),
+                            ("woman","queen"),("man","king"),("adult","grandmother"),("tool","hammer")] {
             let word = try XCTUnwrap(EnglishCatalog.word(id))
             let round = EnglishPlan(.listen,world:word.world,focus:id,familiar:[other]).exercise
             XCTAssertFalse(round.tiles.contains { $0.key == other }, "\(id) and \(other)")
             XCTAssertEqual(round.solution,[id])
+            XCTAssertTrue(EnglishCatalog.confusable[other]?.contains(id) == true,"\(other) and \(id)")
+        }
+        // Two rounds that used to offer a second right answer.
+        for (world,focus,level,seed,rival) in [("school","teacher",3,4,"class"),("city","doctor",0,11,"nurse")] {
+            let round = EnglishPlan(.listen,world:world,focus:focus,level:level,seed:seed).exercise
+            XCTAssertEqual(round.solution,[focus])
+            XCTAssertFalse(round.tiles.contains { $0.key == rival },"\(focus) and \(rival)")
+        }
+    }
+
+    func testPictureBoardsFillAtEveryLevel() {
+        for word in EnglishCatalog.words where word.isPictured {
+            for seed in [0,4,11] {
+                for level in 0...4 {
+                    let round = EnglishPlan(.listen,world:word.world,focus:word.id,level:level,seed:seed).exercise
+                    XCTAssertEqual(round.tiles.count,min(2 + level,5),word.id)
+                }
+                XCTAssertEqual(EnglishPlan(.hidden,world:word.world,focus:word.id,seed:seed).exercise.tiles.count,12,word.id)
+            }
         }
     }
 
@@ -123,8 +150,39 @@ extension EnglishCatalogTests {
         XCTAssertEqual(EnglishCatalog.patterns.first { $0.id == "need-for" }?.hebrew,"מה צריך לשיעור אומנות? צבע שעווה.")
     }
 
+    func testReplacedPicturesAreUniqueAndExcludeTheirParts() throws {
+        for (id,picture) in [("driver","🧑🚗"),("captain","🧑‍✈️🚢"),("starfish","🌊⭐"),("waiter","🤵🍽️")] {
+            let word = try XCTUnwrap(EnglishCatalog.word(id))
+            XCTAssertEqual(word.picture,picture)
+            XCTAssertEqual(EnglishCatalog.words.filter { $0.pictureKey == word.pictureKey }.map(\.id),[id])
+        }
+        for (id,part) in [("driver","car"),("captain","ship"),("captain","pilot"),("starfish","star"),
+                          ("starfish","sea"),("waiter","suit"),("waiter","plate"),
+                          ("garage","car"),("garage","house"),("seahorse","sea"),("seahorse","horse")] {
+            XCTAssertTrue(EnglishCatalog.confusable[id]?.contains(part) == true,"\(id) and \(part)")
+        }
+    }
+
+    func testWordsWithoutAFittingPictureStayOutOfPictureGames() {
+        let hidden = EnglishCatalog.unpictured
+        XCTAssertTrue(hidden.allSatisfy { EnglishCatalog.word($0) != nil })
+        XCTAssertTrue(EnglishCatalog.patterns.allSatisfy { hidden.isDisjoint(with:$0.choices) })
+        for id in hidden {
+            let word = EnglishCatalog.word(id)!
+            for game in [EnglishGame.listen,.hidden,.memory,.spell,.missing,.suitcase,.repeatAfterMe] {
+                for seed in 0..<12 {
+                    let round = EnglishPlan(game,world:word.world,focus:id,level:4,seed:seed,familiar:Array(hidden)).exercise
+                    XCTAssertTrue(hidden.isDisjoint(with:round.tiles.map(\.key) + [round.target.id]),"\(game) \(id)")
+                }
+            }
+        }
+        var progress = EnglishProgress()
+        XCTAssertTrue(progress.apply(.skipWarmup,at:progress.checkpoint))
+        XCTAssertFalse(progress.apply(.study("back",1),at:progress.checkpoint))
+    }
+
     func testAllVocabularyBoardsHaveDistinctChoicesAndOneAnswer() {
-        for word in EnglishCatalog.words {
+        for word in EnglishCatalog.words where word.isPictured {
             let round = EnglishPlan(.hidden,world:word.world,focus:word.id,level:4,seed:9).exercise
             XCTAssertEqual(round.tiles.count,12,word.id)
             XCTAssertEqual(round.tiles.filter { $0.key == word.id }.count,1,word.id)

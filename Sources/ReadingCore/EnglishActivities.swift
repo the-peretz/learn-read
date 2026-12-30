@@ -6,12 +6,12 @@ extension EnglishPlan {
     func vocabulary() -> EnglishRound {
         let colors = ["red","yellow","blue","green","purple","orange"]
         let food = ["apple","banana","pear","carrot","egg","milk","bread","cheese","lemon","tomato","grape","cherry"]
-        let known = familiar.compactMap(EnglishCatalog.word)
+        let known = familiar.compactMap(EnglishCatalog.word).filter(\.isPictured)
         let pool: [EnglishWord]
         switch game {
         case .color: pool = colors.compactMap(EnglishCatalog.word)
         case .monster, .shopping: pool = food.compactMap(EnglishCatalog.word)
-        default: pool = EnglishCatalog.words.filter { $0.world == world }
+        default: pool = EnglishCatalog.words.filter { $0.world == world && $0.isPictured }
         }
         let word = pool.first { $0.id == focus } ?? pool[seed % pool.count]
         let id = word.id
@@ -31,7 +31,7 @@ extension EnglishPlan {
         addOptions(candidates)
         // Broad terms such as "animal" cannot compete against their own members.
         if options.count < n {
-            addOptions(shuffled(EnglishCatalog.words.filter { $0.world == "abc" }))
+            addOptions(shuffled(EnglishCatalog.words.filter { $0.world == "abc" && $0.isPictured }))
         }
         let ids = options.map(\.id)
         let tiles = ids.map(EnglishTile.picture)

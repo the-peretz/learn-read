@@ -708,7 +708,7 @@ tunnel 🚇 מנהרה
 station 🚉 תחנה
 sign 🪧 שלט
 crosswalk 🚸 מעבר חצייה
-driver 🧑‍✈️ נהג
+driver 🧑🚗 נהג
 seat 💺 מושב
 engine ⚙️ מנוע
 tire 🛞 צמיג
@@ -750,7 +750,7 @@ shrimp 🦐 חסילון
 jellyfish 🪼 מדוזה
 seal 🦭 כלב ים
 turtle 🐢 צב
-starfish ⭐ כוכב ים
+starfish 🌊⭐ כוכב ים
 seahorse 🌊🐴 סוסון ים
 oyster 🦪 צדפה
 pearl ⚪ פנינה
@@ -758,7 +758,7 @@ fin 🦈 סנפיר
 aquarium 🐠 אקווריום
 diver 🤿 צוללן
 sailor ⚓ מַלָּח באונייה
-captain 🧑‍✈️ רב חובל
+captain 🧑‍✈️🚢 רב חובל
 canoe 🛶 קאנו
 raft 🪵🛟 רפסודה
 sail ⛵ מפרש
@@ -957,7 +957,7 @@ enough 👍 מספיק
 #restaurant
 restaurant 🍽️ מסעדה
 chef 👨‍🍳 שף
-waiter 🧑‍💼 מלצר
+waiter 🤵🍽️ מלצר
 menu 📜 תפריט
 meal 🍱 ארוחה
 plate 🍽️ צלחת

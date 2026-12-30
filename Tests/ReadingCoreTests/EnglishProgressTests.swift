@@ -52,6 +52,34 @@ final class EnglishProgressTests: XCTestCase {
         XCTAssertEqual(p.items[dog.target]?.mastered, true)
     }
 
+    func testUnpicturedWordsLeaveTheReviewList() throws {
+        var p = EnglishProgress()
+        for day in [0,0,0,1] { play(&p,day:day) }
+        // A round can no longer teach "path", so rename the mastered word as an older save would hold it.
+        let saved = String(decoding:try JSONEncoder().encode(p),as:UTF8.self)
+            .replacingOccurrences(of:#""dog""#,with:#""path""#)
+        p = try JSONDecoder().decode(EnglishProgress.self,from:Data(saved.utf8))
+        XCTAssertTrue(p.everMasteredIDs.contains(.init("path",.meaning)))
+        let cat = EnglishCatalog.practice[1]
+        for day in [0,0,0,1] {
+            p.begin(cat)
+            XCTAssertTrue(p.apply(.answer(cat.answer),at:p.checkpoint,
+                                  now:now.addingTimeInterval(Double(day * 86400)),calendar:calendar))
+        }
+        XCTAssertEqual(p.report(now:now.addingTimeInterval(30 * 86400),calendar:calendar).due,[cat.target])
+    }
+
+    func testSavedUnpicturedWordIsNeverAGameFocus() {
+        var p = EnglishProgress()
+        p.begin(EnglishPrompt(target:.init("path",.meaning),world:"forest",cue:"path",hint:"",
+                              answer:"path",choices:["path"]))
+        for game in [EnglishGame.memory,.spell,.pairs,.suitcase,.monkey,.catchObjects,.repeatAfterMe,.missing] {
+            let plan = p.plan(game,world:"forest",seed:3)
+            XCTAssertNil(plan.focus,"\(game)")
+            XCTAssertFalse(plan.familiar.contains("path"),"\(game)")
+        }
+    }
+
     func testNeutralAndAssistedEvents() {
         var p = EnglishProgress()
         p.begin(dog)

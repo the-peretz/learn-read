@@ -43,6 +43,22 @@ final class HebrewArcadeTests: XCTestCase {
         }
     }
 
+    func testFirstLetterChoicesNeverSoundAlike() {
+        let alike = [["א","ע"],["ח","כ"],["ט","ת"],["כ","ק"],["ס","ש"],["ו","ב"]].map { Set($0) }
+        for i in 0..<HebrewMiniGame.initial.count {
+            for hard in [false,true] {
+                for _ in 0..<300 {
+                    let board = HebrewBoard(.initial,index:i,hard:hard)
+                    let keys = Set(board.tiles.map(\.key))
+                    XCTAssertEqual(board.tiles.count,hard ? 5 : 3,board.solution)
+                    XCTAssertEqual(keys.count,board.tiles.count,board.solution)
+                    XCTAssertTrue(keys.contains(board.answer[0]),board.solution)
+                    XCTAssertFalse(alike.contains { $0.isSubset(of:keys) },"\(board.solution) \(keys)")
+                }
+            }
+        }
+    }
+
     func testHiddenPairsAndRetry() throws {
         var board = HebrewBoard(.pairs,index:0)
         XCTAssertTrue(board.pick(0))

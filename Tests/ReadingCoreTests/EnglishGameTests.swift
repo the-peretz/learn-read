@@ -78,6 +78,18 @@ final class EnglishGameTests: XCTestCase {
         XCTAssertEqual(progress.checkpoint.session?.letterScene(preview:false), preview)
     }
 
+    func testLetterGamesPrintTheLetterAndSpeakItsName() {
+        for letter in EnglishCatalog.letters {
+            for game in [EnglishGame.bubbles,.crocodile] {
+                let session = EnglishSession(EnglishPlan(game,focus:letter.id))
+                XCTAssertEqual(session.printedCue,letter.id)
+                XCTAssertTrue(session.exercise.cue.contains(letter.name))
+            }
+        }
+        let listen = EnglishSession(EnglishPlan(.listen,focus:"dog"))
+        XCTAssertEqual(listen.printedCue,listen.exercise.cue)
+    }
+
     func testRocketSceneProvidesOnlyTheAnchorBeforeTheLiveSequence() {
         for (focus, anchor) in [("A","🚀"), ("H","G"), ("Z","U")] {
             let round = EnglishPlan(.rocket, focus: focus, level: 4).exercise
@@ -118,7 +130,7 @@ final class EnglishGameTests: XCTestCase {
     }
 
     func testCatalogIsReachableAndUnambiguous() {
-        for word in EnglishCatalog.words {
+        for word in EnglishCatalog.words where word.isPictured {
             let round = EnglishPlan(.listen, world: word.world, focus: word.id).exercise
             XCTAssertEqual(round.target, EnglishTarget(word.id,.meaning))
             XCTAssertEqual(Set(round.tiles.map(\.face)).count, round.tiles.count)
@@ -287,15 +299,27 @@ final class EnglishGameTests: XCTestCase {
                 for n in 0..<12 {
                     let seed = n * letter.examples.count + variant
                     let round = EnglishPlan(.sound,focus:letter.id,level:4,seed:seed).exercise
-                    XCTAssertEqual(round.solution,[letter.examples[variant]])
+                    let expected = letter.id == "X" ? "fox" : letter.examples[variant]
+                    XCTAssertEqual(round.solution,[expected])
                     XCTAssertEqual(Set(round.tiles.map(\.face)).count,5)
-                    for tile in round.tiles where tile.key != letter.examples[variant] {
+                    for tile in round.tiles where tile.key != expected {
                         XCTAssertFalse(tile.face.isEmpty)
-                        XCTAssertEqual(reviewed[tile.key]?.contains(letter.sounds[variant]),false)
+                        XCTAssertEqual(reviewed[tile.key]?.contains(letter.sounds[round.soundIndex!]),false)
                     }
                 }
             }
         }
+    }
+
+    func testSoundMatchAnswersAreAlwaysPictured() {
+        var answers: [String:Set<String>] = [:]
+        for letter in ["A","X"] {
+            for seed in 0..<20 {
+                answers[letter,default:[]].formUnion(EnglishPlan(.sound,focus:letter,seed:seed).exercise.solution)
+            }
+        }
+        XCTAssertEqual(answers["A"],["apple","cake"])
+        XCTAssertEqual(answers["X"],["fox"])
     }
 
     func testAdvancedGeneratedReviewSurvivesSupportDrop() throws {

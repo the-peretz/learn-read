@@ -160,7 +160,7 @@ struct EnglishPlay: View {
             modelControls
             if revealing {
                 if exercise.soundIndex == nil {
-                    Text(exercise.cue).labelTitle(min(31,child.font)).multilineTextAlignment(.center)
+                    Text(session.printedCue).labelTitle(min(31,child.font)).multilineTextAlignment(.center)
                         .environment(\.layoutDirection,.leftToRight)
                 }
                 Text(exercise.hint).font(.title3.bold())

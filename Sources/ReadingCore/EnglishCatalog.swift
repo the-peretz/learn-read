@@ -20,6 +20,7 @@ public struct EnglishWord: Sendable {
     public let world: String
 
     public var difficulty: Int { EnglishCatalog.stage(world) }
+    public var isPictured: Bool { !EnglishCatalog.unpictured.contains(id) }
     // Variation selectors and skin tones do not distinguish meanings.
     var pictureKey: String {
         String(picture.unicodeScalars.filter { ![0xFE0E,0xFE0F].contains($0.value)
@@ -73,7 +74,7 @@ public struct EnglishLetter: Sendable {
 
 public enum EnglishCatalog {
     public static let letters: [EnglishLetter] = [
-        .init("A", "A", ("æ","apple"), ("eɪ","apron")),
+        .init("A", "A", ("æ","apple"), ("eɪ","cake")),
         .init("B", "bee", ("b","ball")),
         .init("C", "see", ("k","cat"), ("s","city")),
         .init("D", "dee", ("d","dog")),
@@ -122,6 +123,12 @@ public enum EnglishCatalog {
     private static let byID = Dictionary(uniqueKeysWithValues: words.map { ($0.id, $0) })
     public static func word(_ id: String) -> EnglishWord? { byID[id] }
 
+    // No bundled picture shows these words. They stay in the dictionary, outside picture games.
+    static let unpictured: Set<String> = [
+        "apron", "back", "clear", "cloth", "desk", "glue", "knight", "napkin",
+        "path", "stamp", "toothpaste", "whole", "xylophone"
+    ]
+
     // Exclude both directions, even when a familiar word comes from another world.
     // Categories exclude the headword against its members, not siblings against one another.
     static let confusable: [String:Set<String>] = {
@@ -144,7 +151,12 @@ public enum EnglishCatalog {
             "clock watch", "job work", "story tale",
             "road street", "home house", "begin start", "finish end", "shop store",
             "smile happy", "laugh funny", "sad cry", "tired sleep nap", "blanket quilt",
-            "tall high", "plate table", "drink water", "below under down", "trip journey travel"
+            "tall high", "plate table", "drink water", "below under down", "trip journey travel",
+            "chef apron bake", "teacher class teach", "wizard witch", "doctor nurse", "confused frown",
+            "hand skin touch", "month year week calendar plan", "newspaper news", "mechanic engineer make",
+            "computer screen", "tree forest park", "fish aquarium", "ball bounce basketball", "car drive",
+            "book lesson read study story", "money cash coin dollar cost treasure change cheap", "face cheek",
+            "night moon midnight late", "golf practice", "ship ferry port", "luggage suitcase pack trip visitor journey"
         ]
         for group in groups {
             let ids = group.split(separator:" ").map(String.init)
@@ -161,7 +173,20 @@ public enum EnglishCatalog {
             "vegetable carrot potato tomato cucumber pepper onion garlic corn lettuce broccoli eggplant pea bean",
             "bird parrot penguin peacock owl eagle chicken rooster chick duck goose turkey",
             "insect bee butterfly ant beetle mosquito ladybug caterpillar", "flower rose tulip sunflower",
-            "parent mother father", "person man woman adult child boy girl", "color red orange yellow green blue purple pink brown black white gray",
+            "parent mother father", "person man woman adult child boy girl mother father",
+            "planet earth globe world travel", "medal winner gold silver first",
+            "building office house home school hospital bank hotel factory store shop mall museum castle stadium field city street village town neighbor visit roof live wedding garage",
+            "season spring summer autumn winter",
+            "dessert cake cookie chocolate candy sugar donut pancake waffle sweet birthday",
+            "woman grandmother aunt wife queen princess doctor teacher teach farmer dance stomach",
+            "man grandfather old uncle husband king prince chef",
+            // Two-picture cues also show each of their parts.
+            "driver person car drive taxi", "captain person pilot driver ship ferry port boat",
+            "starfish star sea ocean deep", "seahorse sea ocean deep horse", "garage car drive taxi home house",
+            "waiter person man adult husband suit plate table dinner restaurant",
+            "adult person man woman mother father parent grandmother grandfather old aunt uncle husband wife",
+            "tool hammer mechanic ladder scissors shovel broom",
+            "color red orange yellow green blue purple pink brown black white gray",
             "shape circle square triangle rectangle diamond oval", "tree pine", "finger thumb", "bag backpack purse suitcase"
         ] {
             let ids = row.split(separator:" ").map(String.init)
