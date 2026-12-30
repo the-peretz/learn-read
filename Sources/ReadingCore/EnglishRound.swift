@@ -185,7 +185,8 @@ extension EnglishPlan {
         case .disappearing:
             return letterRound("Which letter disappeared?","איזו אות נעלמה?",shuffled(group,stream:0x9E3779B97F4A7C15).joined(separator:" "),names,[id],.sequence)
         case .sound:
-            let variant = seed % letter.examples.count
+            let variants = letter.examples.indices.filter { EnglishCatalog.word(letter.examples[$0])?.isPictured == true }
+            let variant = variants[seed % variants.count]
             let example = letter.examples[variant]
             var options = [example]
             var pictures = Set([EnglishCatalog.picture(example)])

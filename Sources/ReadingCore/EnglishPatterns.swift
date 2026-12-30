@@ -159,14 +159,14 @@ makes-me|This song makes me _.|השיר הזה גורם לי לצחוק.|laugh c
 open|Open your _.|פתחו את הספר שלכם.|book backpack notebook
 write-with|Write your name with a _.|כתבו את שמכם בעיפרון.|pencil crayon pen
 may-borrow|May I borrow your _?|אפשר לשאול את הסרגל שלך?|ruler scissors pen
-where-did|Where did you put the _?|איפה שמתם את המספריים?|scissors glue paper
+where-did|Where did you put the _?|איפה שמתם את המספריים?|scissors pencil paper
 need-for|What do we need for art class? A _.|מה צריך לשיעור אומנות? צבע שעווה.|crayon pencil ruler
 time-to|It's time to _.|הגיע הזמן לקרוא.|read write listen
-pass-me|Pass me the _, please.|העבירו לי את הדבק בבקשה.|glue ruler book
+pass-me|Pass me the _, please.|העבירו לי את הסרגל בבקשה.|ruler scissors book
 #forest
 in-tree|A _ lives in this tree.|סנאי גר על העץ הזה.|squirrel owl bird
 across|We walked across the _.|חצינו את הנהר ברגל.|river bridge field
-along|Follow the _ through the forest.|לכו בשביל דרך היער.|path river road
+along|Follow the _ through the forest.|לכו לאורך הנהר דרך היער.|river road bridge
 near|We found a _ near the lake.|מצאנו צפרדע ליד האגם.|frog snail turtle
 watch|Watch the _ fly away.|צפו בפרפר עף משם.|butterfly bee eagle
 dont-pick|Don't pick that _!|אל תקטפו את הפטרייה ההיא!|mushroom flower leaf
@@ -223,10 +223,10 @@ works-with|A _ works with tools to fix cars.|מכונאי עובד עם כלים
 how-much|How much is this _?|כמה עולה הארנק הזה?|wallet bag watch
 looking-for|I'm looking for a _.|אני מחפשת מסרק.|comb sponge toothbrush
 can-pay|Can I pay with a _?|אפשר לשלם במטבע?|coin dollar wallet
-need-any|Do we need any more _?|צריך עוד שמפו?|shampoo soap toothpaste
+need-any|Do we need any more _?|צריך עוד שמפו?|shampoo soap sponge
 would-buy|I'd like to buy that _.|הייתי רוצה לקנות את התיק ההוא.|bag hat dress
 have-you|Have you seen my _?|ראיתם את הרשימה שלי?|list receipt wallet
-out-of-stock|We're out of _.|נגמר לנו הסבון.|soap shampoo toothpaste
+out-of-stock|We're out of _.|נגמר לנו הסבון.|soap shampoo sponge
 #restaurant
 request|Can I have some _, please?|אפשר לקבל קצת מים בבקשה?|water milk juice
 order-for|I'll have the _ for lunch.|אקח מרק לארוחת צהריים.|soup salad sandwich

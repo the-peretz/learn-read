@@ -146,9 +146,11 @@ public struct EnglishProgress: Codable, Sendable {
             guard !checkpoint.placement, EnglishCatalog.word(id) != nil, items[target] == nil else { return false }
             items[target] = EnglishItem()
         case .study(let id,let seed):
-            guard !checkpoint.placement, let word = EnglishCatalog.word(id) else { return false }
+            guard !checkpoint.placement, let word = EnglishCatalog.word(id), word.isPictured else { return false }
             let target = plan(.listen,world:word.world,focus:id,seed:seed)
-            let contrast = EnglishCatalog.words.first { $0.world == word.world && $0.picture != word.picture }
+            let contrast = EnglishCatalog.words.first {
+                $0.world == word.world && $0.picture != word.picture && $0.isPictured
+            }
             guard let contrast else { return false }
             start(plan(.listen,world:word.world,focus:contrast.id,seed:seed ^ 3),remaining:[target])
         case .start(let plan):
@@ -310,7 +312,7 @@ extension EnglishProgress {
             let id = target.id
             switch target.skill {
             case .meaning:
-                guard let word = EnglishCatalog.word(id) else { return nil }
+                guard let word = EnglishCatalog.word(id), word.isPictured else { return nil }
                 return plan(lastCompletion?.game == .listen ? .hidden : .listen,world:word.world,focus:id,seed:seed)
             case .sentence:
                 guard let frame = EnglishCatalog.patterns.first(where: { $0.id == id }) else {
@@ -358,7 +360,7 @@ extension EnglishProgress {
             let world = worlds[(offset + i + 3) % (stage * 4)]
             let ids: [String]
             switch skill {
-            case .meaning: ids = EnglishCatalog.words.filter { $0.world == world }.map(\.id)
+            case .meaning: ids = EnglishCatalog.words.filter { $0.world == world && $0.isPictured }.map(\.id)
             case .sentence: ids = EnglishCatalog.patterns.filter { $0.world == world }.map(\.id)
             default: ids = EnglishCatalog.letters.map(\.id)
             }
