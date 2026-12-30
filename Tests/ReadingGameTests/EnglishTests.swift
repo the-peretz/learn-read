@@ -621,10 +621,13 @@ extension EnglishTests {
                 let peak = samples.map { abs($0) }.max() ?? 0
                 XCTAssertLessThan(peak,0.98,clip.text)
                 XCTAssertGreaterThan(samples.filter { abs($0) > 0.01 }.count,100,clip.text)
-                let round = EnglishPlan(.sound,focus:letter.id,seed:index).exercise
-                XCTAssertEqual(round.soundIndex,index)
-                XCTAssertEqual(round.cue,letter.sounds[index])
-                XCTAssertEqual(round.solution,[letter.examples[index]])
+                // Sound Match only asks about examples that have a picture.
+                if EnglishCatalog.word(letter.examples[index])?.isPictured == true {
+                    let round = EnglishPlan(.sound,focus:letter.id,seed:index).exercise
+                    XCTAssertEqual(round.soundIndex,index)
+                    XCTAssertEqual(round.cue,letter.sounds[index])
+                    XCTAssertEqual(round.solution,[letter.examples[index]])
+                }
             }
         }
     }
