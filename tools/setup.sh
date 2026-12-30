@@ -32,7 +32,13 @@ UV_CONCURRENT_INSTALLS=2 uv pip install --python bin/python --only-binary :all: 
     numpy==2.5.5 pillow==13.0.0
 # tesserocr has no Apple Silicon build before macOS 15. Only photo import needs it.
 if ! uv pip install --python bin/python --only-binary :all: tesserocr==2.13.0; then
-    echo "Could not install tesserocr (it needs macOS 15 or later). Only importing text from a photo is unavailable on this Mac. Setup continues." >&2
+    macos=$(sw_vers -productVersion)
+    if (( ${macos%%.*} < 15 )); then
+        echo "Could not install tesserocr (it needs macOS 15 or later). Only importing text from a photo is unavailable on this Mac. Setup continues." >&2
+    else
+        echo "Could not install tesserocr. Run the setup again." >&2
+        exit 1
+    fi
 fi
 
 verify() {
