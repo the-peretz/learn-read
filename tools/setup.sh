@@ -23,7 +23,8 @@ if [[ "${1:-}" == --relocate-only ]]; then
     exit
 fi
 if [[ ! -x "$runtime/bin/python" ]]; then
-    uv venv --python 3.12 "$runtime"
+    # The English setup may already have created Runtime/English. Keep it.
+    uv venv --allow-existing --python 3.12 "$runtime"
 fi
 cd "$runtime"
 UV_CONCURRENT_INSTALLS=2 uv pip install --python bin/python --only-binary :all: \
@@ -41,9 +42,17 @@ verify() {
 fetch() {
     local name="$1" digest="$2" url="$3"
     if [[ -f "$name" ]] && verify "$name" "$digest"; then return; fi
-    echo "Downloading $name"
-    curl --fail --location --show-error --silent --max-time 600 -o "$name.part" "$url"
-    verify "$name.part" "$digest"
+    # A partial file resumes. One that is already complete only needs to be moved.
+    if ! { [[ -f "$name.part" ]] && verify "$name.part" "$digest" 2>/dev/null; }; then
+        echo "Downloading $name"
+        curl --fail --location --show-error --silent --continue-at - \
+            --speed-limit 10240 --speed-time 60 -o "$name.part" "$url"
+        if ! verify "$name.part" "$digest"; then
+            rm -f "$name.part"
+            echo "Checksum mismatch for $name. Run the setup again." >&2
+            exit 1
+        fi
+    fi
     mv "$name.part" "$name"
 }
 
