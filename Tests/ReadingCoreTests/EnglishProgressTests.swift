@@ -52,20 +52,21 @@ final class EnglishProgressTests: XCTestCase {
         XCTAssertEqual(p.items[dog.target]?.mastered, true)
     }
 
-    func testUnpicturedWordsLeaveTheReviewList() {
+    func testUnpicturedWordsLeaveTheReviewList() throws {
         var p = EnglishProgress()
-        let targets = ["path","dog"].map { EnglishTarget($0,.meaning) }
-        for target in targets {
-            let prompt = EnglishPrompt(target:target,world:"forest",cue:target.id,hint:"",
-                                       answer:target.id,choices:[target.id])
-            for day in [0,0,0,1] {
-                p.begin(prompt)
-                XCTAssertTrue(p.apply(.answer(target.id),at:p.checkpoint,
-                                      now:now.addingTimeInterval(Double(day * 86400)),calendar:calendar))
-            }
-            XCTAssertTrue(p.everMasteredIDs.contains(target))
+        for day in [0,0,0,1] { play(&p,day:day) }
+        // A round can no longer teach "path", so rename the mastered word as an older save would hold it.
+        let saved = String(decoding:try JSONEncoder().encode(p),as:UTF8.self)
+            .replacingOccurrences(of:#""dog""#,with:#""path""#)
+        p = try JSONDecoder().decode(EnglishProgress.self,from:Data(saved.utf8))
+        XCTAssertTrue(p.everMasteredIDs.contains(.init("path",.meaning)))
+        let cat = EnglishCatalog.practice[1]
+        for day in [0,0,0,1] {
+            p.begin(cat)
+            XCTAssertTrue(p.apply(.answer(cat.answer),at:p.checkpoint,
+                                  now:now.addingTimeInterval(Double(day * 86400)),calendar:calendar))
         }
-        XCTAssertEqual(p.report(now:now.addingTimeInterval(30 * 86400),calendar:calendar).due,[targets[1]])
+        XCTAssertEqual(p.report(now:now.addingTimeInterval(30 * 86400),calendar:calendar).due,[cat.target])
     }
 
     func testSavedUnpicturedWordIsNeverAGameFocus() {
