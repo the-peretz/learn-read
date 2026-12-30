@@ -157,7 +157,8 @@ extension EnglishCatalogTests {
             XCTAssertEqual(EnglishCatalog.words.filter { $0.pictureKey == word.pictureKey }.map(\.id),[id])
         }
         for (id,part) in [("driver","car"),("captain","ship"),("captain","pilot"),("starfish","star"),
-                          ("starfish","sea"),("waiter","suit"),("waiter","plate")] {
+                          ("starfish","sea"),("waiter","suit"),("waiter","plate"),
+                          ("garage","car"),("garage","house"),("seahorse","sea"),("seahorse","horse")] {
             XCTAssertTrue(EnglishCatalog.confusable[id]?.contains(part) == true,"\(id) and \(part)")
         }
     }

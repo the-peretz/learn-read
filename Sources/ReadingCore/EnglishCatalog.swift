@@ -182,7 +182,8 @@ public enum EnglishCatalog {
             "man grandfather old uncle husband king prince chef",
             // Two-picture cues also show each of their parts.
             "driver person car drive taxi", "captain person pilot driver ship ferry port boat",
-            "starfish star sea ocean deep", "waiter person man adult husband suit plate table dinner restaurant",
+            "starfish star sea ocean deep", "seahorse sea ocean deep horse", "garage car drive taxi home house",
+            "waiter person man adult husband suit plate table dinner restaurant",
             "adult person man woman mother father parent grandmother grandfather old aunt uncle husband wife",
             "tool hammer mechanic ladder scissors shovel broom",
             "color red orange yellow green blue purple pink brown black white gray",
