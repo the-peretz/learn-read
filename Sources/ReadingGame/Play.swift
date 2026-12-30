@@ -113,7 +113,9 @@ extension Mission {
                 LetterEval.matchesPhrase(prompt,spoken:transcript) ? 3 : ReadingCore.Alignment.prefix(prompt,transcript)
             }.max()
             if let matched, matched < ReadingCore.Alignment.words(prompt).count { focus = matched }
-            let status = review.state == .accepted ? "pass" : review.state == .listening ? "retry" : "unsure"
+            // A repeated mistake asks for a parent but still counts as a mistake.
+            let mistaken = review.state == .listening || review.mistakes > firstReview.mistakes
+            let status = review.state == .accepted ? "pass" : mistaken ? "retry" : "unsure"
             if !record(status,seconds:duration > 0 ? duration : Date().timeIntervalSince(started)) { review = firstReview; return }
             if !read {
                 attempts += 1
