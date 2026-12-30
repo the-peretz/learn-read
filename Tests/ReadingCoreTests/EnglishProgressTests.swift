@@ -52,6 +52,22 @@ final class EnglishProgressTests: XCTestCase {
         XCTAssertEqual(p.items[dog.target]?.mastered, true)
     }
 
+    func testUnpicturedWordsLeaveTheReviewList() {
+        var p = EnglishProgress()
+        let targets = ["path","dog"].map { EnglishTarget($0,.meaning) }
+        for target in targets {
+            let prompt = EnglishPrompt(target:target,world:"forest",cue:target.id,hint:"",
+                                       answer:target.id,choices:[target.id])
+            for day in [0,0,0,1] {
+                p.begin(prompt)
+                XCTAssertTrue(p.apply(.answer(target.id),at:p.checkpoint,
+                                      now:now.addingTimeInterval(Double(day * 86400)),calendar:calendar))
+            }
+            XCTAssertTrue(p.everMasteredIDs.contains(target))
+        }
+        XCTAssertEqual(p.report(now:now.addingTimeInterval(30 * 86400),calendar:calendar).due,[targets[1]])
+    }
+
     func testNeutralAndAssistedEvents() {
         var p = EnglishProgress()
         p.begin(dog)

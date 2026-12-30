@@ -41,7 +41,9 @@ extension EnglishProgress {
         let sentences = items.filter { $0.key.skill == .sentence }.values
         let correct = sentences.reduce(0) { $0 + $1.successes }
         let attempts = correct + sentences.reduce(0) { $0 + $1.misses }
-        let due = items.filter { ($0.value.dueDay ?? Int.max) <= today && everMasteredIDs.contains($0.key) }
+        // A meaning review needs a picture, so an unpictured word could never leave the list.
+        let due = items.filter { ($0.value.dueDay ?? Int.max) <= today && everMasteredIDs.contains($0.key)
+                && ($0.key.skill != .meaning || EnglishCatalog.word($0.key.id)?.isPictured == true) }
             .keys.sorted { ($0.id,$0.skill.rawValue) < ($1.id,$1.skill.rawValue) }
         return EnglishReport(uppercase:mastered(.uppercase),lowercase:mastered(.lowercase),sounds:mastered(.sound),
                              correct:correct,attempts:attempts,days:days,categories:categories,
