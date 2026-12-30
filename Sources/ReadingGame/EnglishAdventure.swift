@@ -97,7 +97,7 @@ struct EnglishAdventure: View {
                 if show {
                     Text((step.helped && !step.complete ? "נְנַסֶּה יַחַד  •  " : "") + prompt.hint).labelTitle(24)
                 } else {
-                    Text(enabled ? "בַּחֲרוּ בְּלַחִיצָה" : "לִחֲצוּ עַל הָרַמְקוֹל וְהַקְשִׁיבוּ").font(.title2)
+                    Text(enabled ? "בַּחֲרוּ בִּלְחִיצָה" : "לַחֲצוּ עַל הָרַמְקוֹל וְהַקְשִׁיבוּ").font(.title2)
                 }
             }.frame(maxWidth: 775).card()
             HStack(spacing: 20) {
