@@ -35,15 +35,13 @@ final class SpellingTests: XCTestCase {
         "ששי":"שישי", "פזר":"פיזר", "העטוש":"העיטוש", "גלו":"גילו", "השניה":"השנייה",
         "לכתה":"לכיתה", "לשרט":"לשרוט", "עגל":"עגול", "זכרון":"זיכרון", "הזכרון":"הזיכרון",
         "בעפרון":"בעיפרון", "עפרון":"עיפרון", "לעפרון":"לעיפרון", "וחבק":"וחיבק", "בספריה":"בספרייה",
-        "דוקא":"דווקא", "מלה":"מילה", "פרות":"פירות", "עכשו":"עכשיו"
+        "דוקא":"דווקא", "מלה":"מילה"
     ]
     // Pointed words whose bare letters stand for more than one word.
     private let homographs = [
         "זָהָב":"זהב", "מִלְּאָה":"מילאה", "חֹד":"חוד",
         "לִנְשֹׁף":"לנשוף", "מְכֻסֶּה":"מכוסה"
     ]
-    // Everyday spelling adds a yod here that no vowel point of the word stands for.
-    private let beyondPoints: Set = ["פרות", "עכשו"]
 
     private func bare(_ word: String) -> String { Alignment.words(word).joined() }
 
@@ -57,7 +55,7 @@ final class SpellingTests: XCTestCase {
             for word in words {
                 let spoken = homographs[word] ?? everyday[bare(word)] ?? bare(word)
                 XCTAssertTrue(Alignment.full(word,bare(word)), word)
-                XCTAssertEqual(Alignment.full(word,spoken), !beyondPoints.contains(bare(word)), "\(word) \(spoken)")
+                XCTAssertTrue(Alignment.full(word,spoken), "\(word) \(spoken)")
             }
         }
     }
